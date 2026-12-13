@@ -1,0 +1,12 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    - build/**
+    - android/**
+    - web/**
+  errors:
+    # The local Flutter SDK deprecates package:flutter/material.dart in
+    # favor of package:material_ui. We intentionally keep the standard
+    # Material import taught in the course and supported by stable Flutter.
+    deprecated_member_use: ignore

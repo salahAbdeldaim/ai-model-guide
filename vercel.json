@@ -1,0 +1,13 @@
+{
+    "$schema": "https://openapi.vercel.sh/vercel.json",
+    "buildCommand": "bash tool/vercel-build.sh",
+    "framework": null,
+    "installCommand": "echo 'Flutter SDK is installed by tool/vercel-build.sh'",
+    "outputDirectory": "build/web",
+    "rewrites": [
+        {
+            "destination": "/index.html",
+            "source": "/(.*)"
+        }
+    ]
+}
