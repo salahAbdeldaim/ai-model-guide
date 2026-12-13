@@ -10,6 +10,7 @@ import '../providers/profile_provider.dart';
 import '../widgets/category_card.dart';
 import '../widgets/model_card.dart';
 import '../widgets/section_title.dart';
+import '../widgets/theme_toggle_button.dart';
 import '../widgets/state_views.dart';
 
 /// Home: greeting, plain-Arabic use cases, and trending models.
@@ -23,7 +24,10 @@ class HomeScreen extends ConsumerWidget {
     final favorites = ref.watch(favoritesProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('دليل نماذج AI')),
+      appBar: AppBar(
+        title: const Text('دليل نماذج AI'),
+        actions: const <Widget>[ThemeToggleButton()],
+      ),
       body: RefreshIndicator(
         onRefresh: () async => ref.invalidate(trendingModelsProvider),
         child: ListView(
@@ -134,6 +138,11 @@ class HomeScreen extends ConsumerWidget {
   }
 }
 
+/// Clean greeting card.
+///
+/// The greeting text sits on a plain themed surface so it stays readable;
+/// the illustration is a small separate thumbnail beside the text instead
+/// of a busy background behind it.
 class _HeroHeader extends StatelessWidget {
   const _HeroHeader({required this.name});
 
@@ -142,54 +151,68 @@ class _HeroHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final screenHeight = MediaQuery.sizeOf(context).height;
-    final heroHeight = (screenHeight * 0.24).clamp(150.0, 220.0);
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(28),
-      child: Stack(
-        children: <Widget>[
-          Image.asset(
-            'assets/images/hero.png',
-            height: heroHeight,
-            width: double.infinity,
-            fit: BoxFit.cover,
-          ),
-          Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.centerRight,
-                  end: Alignment.centerLeft,
-                  colors: <Color>[
-                    colorScheme.primary.withValues(alpha: 0.88),
-                    colorScheme.primary.withValues(alpha: 0.18),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          Positioned(
-            right: 22,
-            left: 22,
-            bottom: 22,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+    final textTheme = Theme.of(context).textTheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: AlignmentDirectional.topStart,
+          end: AlignmentDirectional.bottomEnd,
+          colors: <Color>[
+            colorScheme.primaryContainer,
+            colorScheme.surfaceContainerLow,
+          ],
+        ),
+        borderRadius: BorderRadius.circular(28),
+        border: Border.all(color: colorScheme.outlineVariant),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            // On very narrow screens the thumbnail would squeeze the text,
+            // so the greeting gets the full card width instead.
+            final showThumbnail = constraints.maxWidth >= 290;
+            return Row(
               children: <Widget>[
-                Text(
-                  'أهلًا يا $name 👋',
-                  style: Theme.of(context).textTheme.headlineMedium
-                      ?.copyWith(color: colorScheme.onPrimary),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        'أهلًا يا $name 👋',
+                        style: textTheme.headlineMedium?.copyWith(
+                          color: colorScheme.onPrimaryContainer,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'اكتشف نموذج AI حسب اللي عاوز تعمله، '
+                        'مش حسب اسمه التقني.',
+                        style: textTheme.bodyLarge?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                          height: 1.5,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-                const SizedBox(height: 8),
-                Text(
-                  'اكتشف نموذج AI حسب اللي عاوز تعمله، مش حسب اسمه التقني.',
-                  style: Theme.of(context).textTheme.bodyLarge
-                      ?.copyWith(color: colorScheme.onPrimary),
-                ),
+                if (showThumbnail) ...<Widget>[
+                  const SizedBox(width: 16),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(20),
+                    child: Image.asset(
+                      'assets/images/hero.png',
+                      width: 92,
+                      height: 92,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                ],
               ],
-            ),
-          ),
-        ],
+            );
+          },
+        ),
       ),
     );
   }

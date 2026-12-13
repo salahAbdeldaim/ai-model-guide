@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../providers/favorites_provider.dart';
 import '../widgets/model_card.dart';
 import '../widgets/state_views.dart';
+import '../widgets/theme_toggle_button.dart';
 
 /// Persisted favorite models.
 class FavoritesScreen extends ConsumerWidget {
@@ -15,7 +16,10 @@ class FavoritesScreen extends ConsumerWidget {
     final favorites = ref.watch(favoritesProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('المفضلة')),
+      appBar: AppBar(
+        title: const Text('المفضلة'),
+        actions: const <Widget>[ThemeToggleButton()],
+      ),
       body: favorites.isEmpty
           ? EmptyView(
               icon: Icons.favorite_border,

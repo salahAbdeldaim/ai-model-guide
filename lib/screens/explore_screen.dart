@@ -9,6 +9,7 @@ import '../providers/explore_provider.dart';
 import '../providers/favorites_provider.dart';
 import '../widgets/explore_filters.dart';
 import '../widgets/model_card.dart';
+import '../widgets/theme_toggle_button.dart';
 import '../widgets/state_views.dart';
 
 /// Explore: optional keyword search plus prominent use-case filters.
@@ -105,7 +106,10 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     // Search and filters stay fixed at the top in a compact panel; only
     // the results scroll, so models are visible right away.
     return Scaffold(
-      appBar: AppBar(title: Text(widget.title ?? 'اكتشف النماذج')),
+      appBar: AppBar(
+        title: Text(widget.title ?? 'اكتشف النماذج'),
+        actions: const <Widget>[ThemeToggleButton()],
+      ),
       body: Column(
         children: <Widget>[
           Padding(

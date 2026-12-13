@@ -106,6 +106,68 @@ void main() {
     );
   });
 
+  testWidgets('filter panel collapses and expands from its header', (
+    tester,
+  ) async {
+    const profile = StudentProfile(
+      name: 'صلاح',
+      level: 'طالب جامعي',
+      interest: 'الصوت والكلام',
+    );
+    await pumpApp(tester, <String, Object>{
+      'student_profile': jsonEncode(profile.toJson()),
+    });
+
+    await tester.tap(find.text('اكتشف'));
+    await tester.pumpAndSettle();
+
+    // Three stacked rows, open by default.
+    expect(find.text('الفلاتر'), findsOneWidget);
+    expect(find.text('الاستخدام'), findsOneWidget);
+    expect(find.text('اللغة'), findsOneWidget);
+    expect(find.text('الترتيب'), findsOneWidget);
+    expect(find.byType(ChoiceChip), findsWidgets);
+
+    // Collapse: chips disappear, header and summary stay.
+    await tester.tap(find.text('الفلاتر'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ChoiceChip), findsNothing);
+    expect(find.text('الفلاتر'), findsOneWidget);
+    expect(find.textContaining('كل الاستخدامات'), findsOneWidget);
+
+    // Expand again.
+    await tester.tap(find.text('الفلاتر'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ChoiceChip), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('app bar theme button toggles dark mode', (tester) async {
+    const profile = StudentProfile(
+      name: 'صلاح',
+      level: 'طالب جامعي',
+      interest: 'الصوت والكلام',
+    );
+    await pumpApp(tester, <String, Object>{
+      'student_profile': jsonEncode(profile.toJson()),
+      'theme_mode': 'light',
+    });
+
+    MaterialApp app() => tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect(app().themeMode, ThemeMode.light);
+    expect(find.byTooltip('الوضع الليلي'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('الوضع الليلي'));
+    await tester.pumpAndSettle();
+
+    expect(app().themeMode, ThemeMode.dark);
+    expect(find.byTooltip('الوضع النهاري'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('الوضع النهاري'));
+    await tester.pumpAndSettle();
+    expect(app().themeMode, ThemeMode.light);
+  });
+
   testWidgets('onboarding fits a short phone screen without scrolling', (
     tester,
   ) async {

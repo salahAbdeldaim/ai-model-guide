@@ -6,6 +6,7 @@ import '../providers/favorites_provider.dart';
 import '../providers/profile_provider.dart';
 import '../providers/theme_provider.dart';
 import '../widgets/profile_form.dart';
+import '../widgets/theme_toggle_button.dart';
 
 /// Profile editing, theme choice, and a small favorites summary.
 class ProfileScreen extends ConsumerWidget {
@@ -22,7 +23,10 @@ class ProfileScreen extends ConsumerWidget {
             MediaQuery.platformBrightnessOf(context) == Brightness.dark);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('حسابي')),
+      appBar: AppBar(
+        title: const Text('حسابي'),
+        actions: const <Widget>[ThemeToggleButton()],
+      ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
         children: <Widget>[
