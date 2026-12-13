@@ -27,10 +27,10 @@ class HomeScreen extends ConsumerWidget {
       body: RefreshIndicator(
         onRefresh: () async => ref.invalidate(trendingModelsProvider),
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
           children: <Widget>[
             _HeroHeader(name: profile?.name ?? 'صديقنا'),
-            const SizedBox(height: 28),
+            const SizedBox(height: 22),
             const SectionTitle(
               title: 'عاوز تبني إيه؟',
               subtitle: 'اختر الاستخدام، وهنفلتر النماذج المناسبة لك.',
@@ -49,9 +49,11 @@ class HomeScreen extends ConsumerWidget {
                   itemCount: ModelCategory.all.length,
                   gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: columns,
-                    crossAxisSpacing: 14,
-                    mainAxisSpacing: 14,
-                    childAspectRatio: 0.82,
+                    crossAxisSpacing: 12,
+                    mainAxisSpacing: 12,
+                    // Wider cards on phones: less vertical space, and the
+                    // title/subtitle still fit without overflow.
+                    childAspectRatio: columns == 2 ? 0.98 : 0.85,
                   ),
                   itemBuilder: (context, index) {
                     final category = ModelCategory.all[index];
@@ -63,7 +65,7 @@ class HomeScreen extends ConsumerWidget {
                 );
               },
             ),
-            const SizedBox(height: 32),
+            const SizedBox(height: 26),
             SectionTitle(
               title: 'نماذج مشهورة دلوقتي',
               subtitle: 'مرتبة حسب عدد التحميلات على Hugging Face.',
@@ -140,13 +142,15 @@ class _HeroHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final screenHeight = MediaQuery.sizeOf(context).height;
+    final heroHeight = (screenHeight * 0.24).clamp(150.0, 220.0);
     return ClipRRect(
       borderRadius: BorderRadius.circular(28),
       child: Stack(
         children: <Widget>[
           Image.asset(
             'assets/images/hero.png',
-            height: 220,
+            height: heroHeight,
             width: double.infinity,
             fit: BoxFit.cover,
           ),

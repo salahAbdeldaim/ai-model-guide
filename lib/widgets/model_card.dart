@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/utils/formatters.dart';
+import '../core/utils/model_links.dart';
 import '../models/ai_model.dart';
 import '../models/model_category.dart';
 
@@ -27,7 +28,7 @@ class ModelCard extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(20),
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(14),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
@@ -61,13 +62,19 @@ class ModelCard extends StatelessWidget {
                       runSpacing: 8,
                       children: <Widget>[
                         Chip(
-                          avatar: const Icon(Icons.task_alt, size: 18),
+                          avatar: const Icon(Icons.task_alt, size: 16),
                           label: Text(ModelCategory.taskLabel(model.task)),
+                          visualDensity: VisualDensity.compact,
+                          materialTapTargetSize:
+                              MaterialTapTargetSize.shrinkWrap,
                         ),
                         if (model.supportsArabic)
                           const Chip(
-                            avatar: Icon(Icons.language, size: 18),
+                            avatar: Icon(Icons.language, size: 16),
                             label: Text('يدعم العربية'),
+                            visualDensity: VisualDensity.compact,
+                            materialTapTargetSize:
+                                MaterialTapTargetSize.shrinkWrap,
                           ),
                       ],
                     ),
@@ -91,13 +98,25 @@ class ModelCard extends StatelessWidget {
                   ],
                 ),
               ),
-              IconButton(
-                tooltip: isFavorite ? 'إزالة من المفضلة' : 'حفظ في المفضلة',
-                onPressed: onFavoritePressed,
-                icon: Icon(
-                  isFavorite ? Icons.favorite : Icons.favorite_border,
-                  color: isFavorite ? colorScheme.tertiary : null,
-                ),
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  IconButton(
+                    tooltip: isFavorite ? 'إزالة من المفضلة' : 'حفظ في المفضلة',
+                    onPressed: onFavoritePressed,
+                    visualDensity: VisualDensity.compact,
+                    icon: Icon(
+                      isFavorite ? Icons.favorite : Icons.favorite_border,
+                      color: isFavorite ? colorScheme.tertiary : null,
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'افتح على Hugging Face',
+                    onPressed: () => ModelLinks.openModelPage(context, model),
+                    visualDensity: VisualDensity.compact,
+                    icon: const Icon(Icons.open_in_new, size: 20),
+                  ),
+                ],
               ),
             ],
           ),

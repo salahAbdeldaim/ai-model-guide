@@ -41,9 +41,10 @@ class FakeHuggingFaceService extends HuggingFaceService {
 
 Future<void> pumpApp(
   WidgetTester tester,
-  Map<String, Object> initialValues,
-) async {
-  tester.view.physicalSize = const Size(430, 932);
+  Map<String, Object> initialValues, {
+  Size size = const Size(430, 932),
+}) async {
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
@@ -96,14 +97,24 @@ void main() {
     await tester.tap(find.text('حوّل الكلام لنص'));
     await tester.pumpAndSettle();
 
-    expect(find.text('عاوز النموذج يعمل إيه؟'), findsOneWidget);
-    expect(find.text('الفلاتر الحالية:'), findsOneWidget);
-
-    await tester.scrollUntilVisible(
-      find.text('openai/whisper-large-v3'),
-      300,
-      scrollable: find.byType(Scrollable).first,
-    );
+    expect(find.text('الاستخدام'), findsOneWidget);
+    // Compact filters: the first result is visible without scrolling.
     expect(find.text('openai/whisper-large-v3'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('openai/whisper-large-v3')).dy,
+      lessThan(932 * 0.6),
+    );
+  });
+
+  testWidgets('onboarding fits a short phone screen without scrolling', (
+    tester,
+  ) async {
+    await pumpApp(tester, <String, Object>{}, size: const Size(390, 700));
+
+    final button = find.text('ابدأ الاكتشاف');
+    expect(button, findsOneWidget);
+    // Fully inside the 700px-high viewport, not cut off at the bottom.
+    expect(tester.getBottomLeft(button).dy, lessThan(700));
+    expect(tester.takeException(), isNull);
   });
 }

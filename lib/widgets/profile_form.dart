@@ -13,11 +13,15 @@ class ProfileForm extends StatefulWidget {
     required this.submitLabel,
     required this.onSubmit,
     this.initialProfile,
+    this.compact = false,
   });
 
   final String submitLabel;
   final ValueChanged<StudentProfile> onSubmit;
   final StudentProfile? initialProfile;
+
+  /// Tighter spacing so onboarding fits one phone screen.
+  final bool compact;
 
   @override
   State<ProfileForm> createState() => _ProfileFormState();
@@ -74,7 +78,7 @@ class _ProfileFormState extends State<ProfileForm> {
             ),
             validator: Validators.studentName,
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: widget.compact ? 10 : 16),
           DropdownButtonFormField<String>(
             initialValue: _level,
             isExpanded: true,
@@ -95,7 +99,7 @@ class _ProfileFormState extends State<ProfileForm> {
             },
             validator: Validators.requiredChoice,
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: widget.compact ? 10 : 16),
           DropdownButtonFormField<String>(
             initialValue: _interest,
             isExpanded: true,
@@ -116,7 +120,7 @@ class _ProfileFormState extends State<ProfileForm> {
             },
             validator: Validators.requiredChoice,
           ),
-          const SizedBox(height: 24),
+          SizedBox(height: widget.compact ? 14 : 24),
           FilledButton.icon(
             onPressed: _submit,
             icon: const Icon(Icons.arrow_back),

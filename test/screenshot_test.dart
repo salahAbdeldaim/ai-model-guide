@@ -188,6 +188,15 @@ Future<void> _loadScreenshotFonts() async {
   }
   await latinFontLoader.load();
 
+  // Code blocks use a monospace font; load one so they render in goldens.
+  const monoPath = '/usr/share/fonts/truetype/noto/NotoSansMono-Regular.ttf';
+  if (File(monoPath).existsSync()) {
+    final monoBytes = await File(monoPath).readAsBytes();
+    final monoFontLoader = FontLoader('monospace')
+      ..addFont(Future<ByteData>.value(ByteData.sublistView(monoBytes)));
+    await monoFontLoader.load();
+  }
+
   final iconFontLoader = FontLoader('MaterialIcons')
     ..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'));
   await iconFontLoader.load();
@@ -273,12 +282,6 @@ void main() {
     await tester.enterText(find.byType(TextFormField).first, 'صلاح');
     FocusManager.instance.primaryFocus?.unfocus();
     await tester.pumpAndSettle();
-    await tester.drag(
-      find.byType(SingleChildScrollView),
-      const Offset(0, -120),
-    );
-    await tester.pumpAndSettle();
-
     await expectLater(
       find.byType(AiModelGuideApp),
       matchesGoldenFile('../docs/screenshots/01-onboarding.png'),
@@ -306,10 +309,7 @@ void main() {
     await tester.tap(find.widgetWithText(ChoiceChip, 'العربية'));
     await tester.pumpAndSettle();
 
-    // Bring the selected-filter summary and first result into the frame
-    // while keeping the filter groups visible.
-    await tester.drag(find.byType(ListView).first, const Offset(0, -115));
-    await tester.pumpAndSettle();
+    // Compact filter panel: summary and first result are already visible.
 
     await expectLater(
       find.byType(AiModelGuideApp),

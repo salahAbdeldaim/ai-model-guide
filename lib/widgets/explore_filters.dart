@@ -3,30 +3,36 @@ import 'package:flutter/material.dart';
 import '../models/model_category.dart';
 import '../models/model_query.dart';
 
-/// Prominent Arabic filter chips for Explore.
+/// Compact Arabic filters for Explore.
 ///
-/// This widget only draws choices and reports taps. ExploreScreen owns the
-/// selected values and ExploreNotifier owns loading the results.
+/// The choices live in two horizontally scrollable chip rows inside one
+/// panel, so the results stay visible instead of hiding below a wall of
+/// stacked chips. This widget only draws choices and reports taps;
+/// ExploreScreen owns the selected values.
 class ExploreFilterGroups extends StatelessWidget {
   const ExploreFilterGroups({
     super.key,
     required this.task,
     required this.language,
     required this.sort,
+    required this.keyword,
     required this.onTaskSelected,
     required this.onLanguageSelected,
     required this.onSortSelected,
+    required this.onClear,
   });
 
   final String? task;
   final String? language;
   final ModelSort sort;
+  final String keyword;
   final ValueChanged<String?> onTaskSelected;
   final ValueChanged<String?> onLanguageSelected;
   final ValueChanged<ModelSort> onSortSelected;
+  final VoidCallback onClear;
 
   static const List<ExploreFilterOption> _taskOptions = <ExploreFilterOption>[
-    ExploreFilterOption(label: 'كل الاستخدامات', value: null),
+    ExploreFilterOption(label: 'الكل', value: null),
     ExploreFilterOption(
       label: 'حوّل الكلام لنص',
       value: 'automatic-speech-recognition',
@@ -41,44 +47,70 @@ class ExploreFilterGroups extends StatelessWidget {
 
   static const List<ExploreFilterOption> _languageOptions =
       <ExploreFilterOption>[
-        ExploreFilterOption(label: 'كل اللغات', value: null),
+        ExploreFilterOption(label: 'الكل', value: null),
         ExploreFilterOption(label: 'العربية', value: 'ar'),
         ExploreFilterOption(label: 'الإنجليزية', value: 'en'),
       ];
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        _FilterGroup(
-          title: 'عاوز النموذج يعمل إيه؟',
-          options: _taskOptions,
-          selectedValue: task,
-          onSelected: onTaskSelected,
-        ),
-        const SizedBox(height: 12),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    final colorScheme = Theme.of(context).colorScheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colorScheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: colorScheme.outlineVariant),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            Expanded(
-              child: _FilterGroup(
-                title: 'اللغة',
-                options: _languageOptions,
-                selectedValue: language,
-                onSelected: onLanguageSelected,
-              ),
+            _ChipRow(
+              label: 'الاستخدام',
+              children: _taskOptions
+                  .map(
+                    (option) => _FilterChip(
+                      label: option.label,
+                      selected: task == option.value,
+                      onSelected: () => onTaskSelected(option.value),
+                    ),
+                  )
+                  .toList(growable: false),
             ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: _SortFilterGroup(
-                selectedSort: sort,
-                onSelected: onSortSelected,
-              ),
+            const SizedBox(height: 8),
+            _ChipRow(
+              label: 'اللغة',
+              children: <Widget>[
+                ..._languageOptions.map(
+                  (option) => _FilterChip(
+                    label: option.label,
+                    selected: language == option.value,
+                    onSelected: () => onLanguageSelected(option.value),
+                  ),
+                ),
+                _RowDivider(),
+                const _RowLabel('الترتيب'),
+                ...ModelSort.values.map(
+                  (option) => _FilterChip(
+                    label: option.label,
+                    selected: sort == option,
+                    onSelected: () => onSortSelected(option),
+                  ),
+                ),
+              ],
+            ),
+            const Divider(height: 16),
+            _ActiveSummary(
+              task: task,
+              language: language,
+              sort: sort,
+              keyword: keyword,
+              onClear: onClear,
             ),
           ],
         ),
-      ],
+      ),
     );
   }
 }
@@ -90,81 +122,107 @@ class ExploreFilterOption {
   final String? value;
 }
 
-class _FilterGroup extends StatelessWidget {
-  const _FilterGroup({
-    required this.title,
-    required this.options,
-    required this.selectedValue,
-    required this.onSelected,
-  });
+/// One labelled, horizontally scrollable row of chips.
+class _ChipRow extends StatelessWidget {
+  const _ChipRow({required this.label, required this.children});
 
-  final String title;
-  final List<ExploreFilterOption> options;
-  final String? selectedValue;
-  final ValueChanged<String?> onSelected;
+  final String label;
+  final List<Widget> children;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Row(
       children: <Widget>[
-        Text(title, style: Theme.of(context).textTheme.labelLarge),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: options
-              .map(
-                (option) => ChoiceChip(
-                  label: Text(option.label),
-                  selected: selectedValue == option.value,
-                  onSelected: (_) => onSelected(option.value),
-                ),
-              )
-              .toList(growable: false),
+        SizedBox(width: 68, child: _RowLabel(label)),
+        Expanded(
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: <Widget>[
+                for (var i = 0; i < children.length; i++) ...<Widget>[
+                  if (i > 0) const SizedBox(width: 6),
+                  children[i],
+                ],
+              ],
+            ),
+          ),
         ),
       ],
     );
   }
 }
 
-class _SortFilterGroup extends StatelessWidget {
-  const _SortFilterGroup({
-    required this.selectedSort,
-    required this.onSelected,
-  });
+class _RowLabel extends StatelessWidget {
+  const _RowLabel(this.text);
 
-  final ModelSort selectedSort;
-  final ValueChanged<ModelSort> onSelected;
+  final String text;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Text('الترتيب', style: Theme.of(context).textTheme.labelLarge),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: ModelSort.values
-              .map(
-                (sort) => ChoiceChip(
-                  label: Text(sort.label),
-                  selected: selectedSort == sort,
-                  onSelected: (_) => onSelected(sort),
-                ),
-              )
-              .toList(growable: false),
-        ),
-      ],
+    return Text(
+      text,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: Theme.of(context).textTheme.labelMedium?.copyWith(
+        fontWeight: FontWeight.w800,
+        color: Theme.of(context).colorScheme.onSurfaceVariant,
+      ),
     );
   }
 }
 
-class SelectedFiltersSummary extends StatelessWidget {
-  const SelectedFiltersSummary({
-    super.key,
+class _RowDivider extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 1,
+      height: 22,
+      margin: const EdgeInsets.symmetric(horizontal: 4),
+      color: Theme.of(context).colorScheme.outlineVariant,
+    );
+  }
+}
+
+/// Small chip with a clear selected state in both themes.
+class _FilterChip extends StatelessWidget {
+  const _FilterChip({
+    required this.label,
+    required this.selected,
+    required this.onSelected,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return ChoiceChip(
+      label: Text(label),
+      selected: selected,
+      onSelected: (_) => onSelected(),
+      showCheckmark: false,
+      visualDensity: VisualDensity.compact,
+      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      labelPadding: const EdgeInsets.symmetric(horizontal: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      labelStyle: Theme.of(context).textTheme.labelMedium?.copyWith(
+        fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+        color: selected ? colorScheme.onPrimary : colorScheme.onSurface,
+      ),
+      selectedColor: colorScheme.primary,
+      backgroundColor: colorScheme.surface,
+      side: BorderSide(
+        color: selected ? colorScheme.primary : colorScheme.outlineVariant,
+      ),
+    );
+  }
+}
+
+/// One-line summary of the active filters, with a reset button.
+class _ActiveSummary extends StatelessWidget {
+  const _ActiveSummary({
     required this.task,
     required this.language,
     required this.sort,
@@ -180,7 +238,7 @@ class SelectedFiltersSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final labels = <String>[
+    final parts = <String>[
       if (keyword.isNotEmpty) 'بحث: $keyword',
       task == null ? 'كل الاستخدامات' : ModelCategory.taskLabel(task),
       switch (language) {
@@ -192,38 +250,28 @@ class SelectedFiltersSummary extends StatelessWidget {
     ];
     final colorScheme = Theme.of(context).colorScheme;
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colorScheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: colorScheme.outlineVariant),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
-        child: Row(
-          children: <Widget>[
-            Expanded(
-              child: Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: <Widget>[
-                  Text(
-                    'الفلاتر الحالية:',
-                    style: Theme.of(context).textTheme.labelLarge,
-                  ),
-                  ...labels.map((label) => Chip(label: Text(label))),
-                ],
-              ),
+    return Row(
+      children: <Widget>[
+        Icon(Icons.tune, size: 16, color: colorScheme.primary),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text(
+            parts.join('  •  '),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: colorScheme.onSurfaceVariant,
+              fontWeight: FontWeight.w600,
             ),
-            TextButton.icon(
-              onPressed: onClear,
-              icon: const Icon(Icons.restart_alt),
-              label: const Text('مسح'),
-            ),
-          ],
+          ),
         ),
-      ),
+        IconButton(
+          tooltip: 'مسح الفلاتر',
+          onPressed: onClear,
+          visualDensity: VisualDensity.compact,
+          icon: const Icon(Icons.restart_alt, size: 20),
+        ),
+      ],
     );
   }
 }

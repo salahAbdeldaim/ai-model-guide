@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/utils/formatters.dart';
+import '../core/utils/model_links.dart';
 import '../models/ai_model.dart';
 import '../models/model_category.dart';
 import '../providers/app_providers.dart';
@@ -49,7 +50,7 @@ class _DetailsBody extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('تفاصيل النموذج')),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
         children: <Widget>[
           ClipRRect(
             borderRadius: BorderRadius.circular(28),
@@ -60,7 +61,10 @@ class _DetailsBody extends ConsumerWidget {
                     model.task,
                     supportsArabic: model.supportsArabic,
                   ),
-                  height: 240,
+                  height: (MediaQuery.sizeOf(context).height * 0.24).clamp(
+                    160.0,
+                    220.0,
+                  ),
                   width: double.infinity,
                   fit: BoxFit.cover,
                 ),
@@ -110,6 +114,10 @@ class _DetailsBody extends ConsumerWidget {
                 ),
             ],
           ),
+          const SizedBox(height: 16),
+          _ModelActions(model: model),
+          const SizedBox(height: 16),
+          _InstallSection(model: model),
           const SizedBox(height: 20),
           LayoutBuilder(
             builder: (context, constraints) {
@@ -197,6 +205,149 @@ class _DetailsBody extends ConsumerWidget {
             label: Text(isFavorite ? 'إزالة من المفضلة' : 'حفظ في المفضلة'),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Open the model page, or copy the download command, without scrolling.
+class _ModelActions extends StatelessWidget {
+  const _ModelActions({required this.model});
+
+  final AiModel model;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        FilledButton.icon(
+          onPressed: () => ModelLinks.openModelPage(context, model),
+          icon: const Icon(Icons.open_in_new, size: 16),
+          label: const Text(
+            'افتح على Hugging Face',
+            maxLines: 1,
+            softWrap: false,
+            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+          ),
+          style: FilledButton.styleFrom(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+          ),
+        ),
+        const SizedBox(height: 10),
+        OutlinedButton.icon(
+          onPressed: () => ModelLinks.copyText(
+            context,
+            ModelLinks.downloadCommand(model),
+            'اتنسخ أمر التحميل. الصقه في الـTerminal.',
+          ),
+          icon: const Icon(Icons.content_copy, size: 18),
+          label: const Text('نسخ أمر التحميل', maxLines: 1, softWrap: false),
+          style: OutlinedButton.styleFrom(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            textStyle: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              fontFamilyFallback: <String>['Noto Sans Arabic'],
+            ),
+            minimumSize: const Size(64, 52),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Download command and a short usage snippet, each copyable.
+class _InstallSection extends StatelessWidget {
+  const _InstallSection({required this.model});
+
+  final AiModel model;
+
+  @override
+  Widget build(BuildContext context) {
+    final snippet = ModelLinks.usageSnippet(model);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Text(
+              'حمّل واستخدم النموذج',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'نزّل ملفات النموذج على جهازك بالأمر ده (محتاج Hugging Face CLI):',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: 10),
+            _CodeBlock(
+              code: ModelLinks.downloadCommand(model),
+              copyMessage: 'اتنسخ أمر التحميل. الصقه في الـTerminal.',
+            ),
+            if (snippet != null) ...<Widget>[
+              const SizedBox(height: 14),
+              Text(
+                'مثال استخدام سريع في Python:',
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: 10),
+              _CodeBlock(code: snippet, copyMessage: 'اتنسخ مثال الاستخدام.'),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Left-to-right monospace code with a copy button.
+class _CodeBlock extends StatelessWidget {
+  const _CodeBlock({required this.code, required this.copyMessage});
+
+  final String code;
+  final String copyMessage;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colorScheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(6, 6, 12, 6),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Expanded(
+              child: Directionality(
+                textDirection: TextDirection.ltr,
+                child: SelectableText(
+                  code,
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(fontFamily: 'monospace', height: 1.45),
+                ),
+              ),
+            ),
+            IconButton(
+              tooltip: 'نسخ',
+              onPressed: () => ModelLinks.copyText(context, code, copyMessage),
+              visualDensity: VisualDensity.compact,
+              icon: const Icon(Icons.content_copy, size: 18),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -78,7 +78,8 @@
 - `lib/screens/onboarding_screen.dart`: أول شاشة وصورة البداية وفورم الطالب.
 - `lib/screens/home_screen.dart`: الترحيب، شبكة الاستخدامات، والنماذج المشهورة.
 - `lib/screens/explore_screen.dart`: البحث الاختياري وفلاتر الاستخدام واللغة والترتيب والنتائج والـ Pagination.
-- `lib/screens/model_details_screen.dart`: تفاصيل النموذج وإحصائياته ووسومه وزر المفضلة.
+- `lib/screens/model_details_screen.dart`: تفاصيل النموذج وإحصائياته ووسومه وزر المفضلة، وزر «افتح على Hugging Face»، وأمر تحميل `hf download` ومثال استخدام Python قابلين للنسخ.
+- `lib/core/utils/model_links.dart`: بناء رابط النموذج على Hugging Face وأمر التحميل ومثال الاستخدام، وفتح الرابط بـ `url_launcher` ونسخ النص للحافظة مع رسالة تأكيد.
 - `lib/screens/favorites_screen.dart`: النماذج المحفوظة أو رسالة إن المفضلة فاضية.
 - `lib/screens/profile_screen.dart`: تعديل البيانات، الوضع الليلي، وعدد المفضلة.
 
@@ -86,7 +87,7 @@
 
 - `lib/widgets/app_shell.dart`: شريط التنقل السفلي للشاشات الرئيسية الأربع.
 - `lib/widgets/category_card.dart`: كارت استخدام واحد بصورته وعنوانه.
-- `lib/widgets/explore_filters.dart`: فلاتر الاستخدام واللغة والترتيب وملخص الفلاتر الحالية وزر المسح.
+- `lib/widgets/explore_filters.dart`: بانل فلاتر مضغوط: صفوف Chips بتتمرر أفقيًا للاستخدام واللغة والترتيب، وملخص سطر واحد للفلاتر الحالية وزر مسح، عشان النتائج تبان على طول.
 - `lib/widgets/model_card.dart`: كارت نموذج واحد، وبيستخدم في الرئيسية والاكتشاف والمفضلة.
 - `lib/widgets/profile_form.dart`: فورم الطالب، وبيستخدم في البداية وتعديل الحساب.
 - `lib/widgets/section_title.dart`: عنوان قسم ووصف وزر اختياري.
@@ -164,7 +165,7 @@ Loading أثناء الطلب، Error مع رسالة عربية وزر Retry، 
 
 ### إزاي التطبيق Responsive؟
 
-شبكة الاستخدامات بتغير عدد الأعمدة حسب عرض الشاشة بـ `LayoutBuilder`. القوائم بتستخدم `ListView.builder` و`GridView.builder`، والفلاتر بتستخدم `Wrap` عشان تنزل سطر جديد بدل ما تعمل Overflow. أسماء النماذج الإنجليزية بتتعرض LTR وبحد أقصى سطرين مع Ellipsis.
+شبكة الاستخدامات بتغير عدد الأعمدة حسب عرض الشاشة بـ `LayoutBuilder`. القوائم بتستخدم `ListView.builder` و`GridView.builder`، والفلاتر في صفوف بتتمرر أفقيًا بدل ما تاكل الشاشة، وشاشة البداية بتظبط ارتفاع الصورة والمسافات حسب ارتفاع الشاشة عشان زر البدء يبان من غير Scroll. أسماء النماذج الإنجليزية بتتعرض LTR وبحد أقصى سطرين مع Ellipsis.
 
 ### فين الـ Form والـ Validation؟
 

@@ -34,6 +34,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
   String? _task;
   String? _language;
   ModelSort _sort = ModelSort.downloads;
+  String _appliedKeyword = '';
 
   @override
   void initState() {
@@ -42,6 +43,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     _task = initial?.task;
     _language = initial?.language;
     _sort = initial?.sort ?? ModelSort.downloads;
+    _appliedKeyword = initial?.search ?? '';
     _scrollController.addListener(_onScroll);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -80,6 +82,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
 
   void _applyFilters() {
     if (!_formKey.currentState!.validate()) return;
+    setState(() => _appliedKeyword = _searchController.text.trim());
     ref.read(exploreProvider.notifier).search(_currentQuery);
   }
 
@@ -88,6 +91,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
       _task = null;
       _language = null;
       _sort = ModelSort.downloads;
+      _appliedKeyword = '';
       _searchController.clear();
     });
     ref.read(exploreProvider.notifier).search(const ModelQuery());
@@ -98,41 +102,47 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     final state = ref.watch(exploreProvider);
     final favorites = ref.watch(favoritesProvider);
 
+    // Search and filters stay fixed at the top in a compact panel; only
+    // the results scroll, so models are visible right away.
     return Scaffold(
       appBar: AppBar(title: Text(widget.title ?? 'اكتشف النماذج')),
-      body: ListView(
-        controller: _scrollController,
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+      body: Column(
         children: <Widget>[
-          _buildSearchForm(context),
-          const SizedBox(height: 16),
-          ExploreFilterGroups(
-            task: _task,
-            language: _language,
-            sort: _sort,
-            onTaskSelected: (value) {
-              setState(() => _task = value);
-              _applyFilters();
-            },
-            onLanguageSelected: (value) {
-              setState(() => _language = value);
-              _applyFilters();
-            },
-            onSortSelected: (value) {
-              setState(() => _sort = value);
-              _applyFilters();
-            },
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: Column(
+              children: <Widget>[
+                _buildSearchForm(context),
+                const SizedBox(height: 10),
+                ExploreFilterGroups(
+                  task: _task,
+                  language: _language,
+                  sort: _sort,
+                  keyword: _appliedKeyword,
+                  onTaskSelected: (value) {
+                    setState(() => _task = value);
+                    _applyFilters();
+                  },
+                  onLanguageSelected: (value) {
+                    setState(() => _language = value);
+                    _applyFilters();
+                  },
+                  onSortSelected: (value) {
+                    setState(() => _sort = value);
+                    _applyFilters();
+                  },
+                  onClear: _clearFilters,
+                ),
+              ],
+            ),
           ),
-          const SizedBox(height: 12),
-          SelectedFiltersSummary(
-            task: _task,
-            language: _language,
-            sort: _sort,
-            keyword: _searchController.text.trim(),
-            onClear: _clearFilters,
+          Expanded(
+            child: ListView(
+              controller: _scrollController,
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+              children: <Widget>[_buildResults(context, state, favorites)],
+            ),
           ),
-          const SizedBox(height: 12),
-          _buildResults(context, state, favorites),
         ],
       ),
     );
@@ -150,19 +160,23 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
               textInputAction: TextInputAction.search,
               onFieldSubmitted: (_) => _applyFilters(),
               decoration: const InputDecoration(
-                labelText: 'كلمة بحث اختيارية',
-                hintText: 'مثال: whisper أو arabic أو bert',
-                prefixIcon: Icon(Icons.search),
+                hintText: 'كلمة بحث اختيارية (مثال: whisper)',
+                prefixIcon: Icon(Icons.search, size: 20),
+                isDense: true,
+                contentPadding: EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 13,
+                ),
               ),
               validator: Validators.searchText,
             ),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 8),
           SizedBox(
-            height: 52,
+            height: 46,
             child: FilledButton.icon(
               onPressed: _applyFilters,
-              icon: const Icon(Icons.search),
+              icon: const Icon(Icons.search, size: 18),
               label: const Text('ابحث'),
             ),
           ),
@@ -178,14 +192,14 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
   ) {
     if (state.isLoading && state.models.isEmpty) {
       return const SizedBox(
-        height: 320,
+        height: 260,
         child: LoadingView(message: 'جاري البحث عن نماذج مناسبة...'),
       );
     }
 
     if (state.errorMessage != null && state.models.isEmpty) {
       return SizedBox(
-        height: 340,
+        height: 280,
         child: ErrorView(
           message: state.errorMessage!,
           onRetry: () => ref.read(exploreProvider.notifier).retry(),
@@ -195,7 +209,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
 
     if (state.hasLoaded && state.models.isEmpty) {
       return SizedBox(
-        height: 340,
+        height: 280,
         child: EmptyView(
           title: 'لا توجد نتائج مطابقة',
           message: 'جرّب كلمة بحث مختلفة، أو امسح الفلاتر وابدأ من جديد.',

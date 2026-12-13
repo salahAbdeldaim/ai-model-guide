@@ -20,8 +20,8 @@ Suggested ownership (everyone reviews and can explain the whole project):
 
 1. **Onboarding:** student name, study level, and main interest with form validation.
 2. **Home:** greeting, use-case category grid with local images, and trending models.
-3. **Explore:** optional keyword search plus prominent Arabic filter chips for use case, language, and sort order, with visible selected filters, clear/reset, and pagination.
-4. **Model details:** downloads, likes, task, library, license, creation date, tags, and favorite toggle.
+3. **Explore:** optional keyword search plus a compact filter panel (horizontally scrollable Arabic chips for use case, language, and sort order, a one-line active-filter summary, and reset) fixed above the scrolling results, with pagination.
+4. **Model details:** downloads, likes, task, library, license, creation date, tags, favorite toggle, an «افتح على Hugging Face» button, a copyable `hf download <modelId>` command, and a short Python usage snippet.
 5. **Favorites:** models saved locally and restored after restarting the app.
 6. **Profile:** edit student data, switch dark mode, and see the favorites count.
 
@@ -45,6 +45,7 @@ Suggested ownership (everyone reviews and can explain the whole project):
 | `flutter_riverpod` | State management. It keeps networking and business logic out of widgets, makes providers easy to override in tests, and exposes loading/error/data states cleanly. |
 | `shared_preferences` | Persists the student profile, favorite models as JSON, and theme mode after the app closes. |
 | `flutter_localizations` | Arabic locale and right-to-left layout support. |
+| `url_launcher` | Opens the model's Hugging Face page from the details screen and model cards. |
 
 ### Why Riverpod?
 
