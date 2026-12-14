@@ -4,6 +4,11 @@
 
 An Arabic Flutter app for discovering Hugging Face AI models by plain-language use case, with prominent filters, model details, and persistent favorites.
 
+## جرّب التطبيق / Try it
+
+- **نسخة الويب:** https://ai-model-guide-mu.vercel.app
+- **تحميل APK (Android):** [app-release.apk](https://github.com/salahAbdeldaim/ai-model-guide/releases/download/v1.0.0/app-release.apk) من [إصدار v1.0.0](https://github.com/salahAbdeldaim/ai-model-guide/releases/tag/v1.0.0)
+
 ## Team
 
 - Salah Abdeldaim
