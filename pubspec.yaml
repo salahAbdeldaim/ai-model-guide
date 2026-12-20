@@ -1,10 +1,10 @@
 name: ai_model_guide
-description: "دليل نماذج AI - تطبيق عربي لاكتشاف نماذج الذكاء الاصطناعي من Hugging Face."
+description: "دلّني - دليل نماذج AI - تطبيق عربي لاكتشاف نماذج الذكاء الاصطناعي من Hugging Face."
 publish_to: 'none'
 version: 1.0.0+1
 
 environment:
-  sdk: ^3.13.0
+  sdk: ^3.14.3
 
 dependencies:
   flutter:

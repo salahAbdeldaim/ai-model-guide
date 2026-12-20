@@ -57,7 +57,7 @@ class OnboardingScreen extends ConsumerWidget {
                         ),
                         SizedBox(height: gap),
                         Text(
-                          'دليل نماذج AI',
+                          'دلّني',
                           textAlign: TextAlign.center,
                           style: compact
                               ? Theme.of(context).textTheme.headlineSmall

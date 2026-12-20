@@ -70,7 +70,7 @@ void main() {
   ) async {
     await pumpApp(tester, <String, Object>{});
 
-    expect(find.text('دليل نماذج AI'), findsOneWidget);
+    expect(find.text('دلّني'), findsOneWidget);
     expect(find.text('ابدأ الاكتشاف'), findsOneWidget);
 
     await tester.tap(find.text('ابدأ الاكتشاف'));

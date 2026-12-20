@@ -16,7 +16,7 @@ class AiModelGuideApp extends ConsumerWidget {
     final themeMode = ref.watch(themeModeProvider);
 
     return MaterialApp.router(
-      title: 'دليل نماذج AI',
+      title: 'دلّني | دليل نماذج AI',
       debugShowCheckedModeBanner: false,
       locale: const Locale('ar'),
       supportedLocales: const <Locale>[Locale('ar'), Locale('en')],

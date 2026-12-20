@@ -25,7 +25,7 @@ class HomeScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('دليل نماذج AI'),
+        title: const Text('دلّني'),
         actions: const <Widget>[ThemeToggleButton()],
       ),
       body: RefreshIndicator(
